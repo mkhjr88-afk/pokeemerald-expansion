@@ -1,0 +1,35 @@
+name: Emerald Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-emerald:
+    runs-on: ubuntu-latest
+
+    env:
+      GAME_VERSION: EMERALD
+      GAME_REVISION: 0
+      GAME_LANGUAGE: ENGLISH
+      COMPARE: 0
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install compiler and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential libpng-dev python3
+
+      - name: Build Emerald
+        run: make -j$(nproc) -O all
+
+      - name: Verify successful build
+        run: |
+          test -s pokeemerald.gba
+          ls -lh pokeemerald.gba
+          sha1sum pokeemerald.gba
